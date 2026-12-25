@@ -7,6 +7,18 @@ import { sortBriefsByPriority } from "./briefSorting.js";
 export const getDailyBrief = async (
   requestedDate: string
 ): Promise<StockBrief[]> => {
+const dateCheck = await pool.query(
+  `SELECT EXISTS (
+    SELECT 1
+    FROM daily_prices
+    WHERE trade_date = $1
+  ) AS has_data`,
+  [requestedDate]
+);
+
+if (!dateCheck.rows[0].has_data) {
+  return [];
+}
   const query = `
     SELECT
       i.symbol,
@@ -24,6 +36,12 @@ export const getDailyBrief = async (
     INNER JOIN daily_prices dp
       ON dp.symbol = i.symbol
     WHERE dp.trade_date <= $1
+  AND EXISTS (
+    SELECT 1
+    FROM daily_prices selected_day
+    WHERE selected_day.symbol = i.symbol
+      AND selected_day.trade_date = $1
+  )
     ORDER BY i.symbol ASC, dp.trade_date ASC
   `;
 
@@ -57,30 +75,5 @@ const briefs = Object.values(groupedPrices).map(prices =>
   calculateStockBrief(prices, requestedDate)
 );
 
-const severityPriority = {
-  Critical: 3,
-  Caution: 2,
-  Info: 1,
-};
-
-briefs.sort((a, b) => {
-  const getHighestSeverity = (stock: StockBrief) => {
-    if (stock.flags.length === 0) return 0;
-
-    return Math.max(
-      ...stock.flags.map(flag => severityPriority[flag.level])
-    );
-  };
-
-  const severityDifference =
-    getHighestSeverity(b) - getHighestSeverity(a);
-
-  if (severityDifference !== 0) {
-    return severityDifference;
-  }
-
-  return Math.abs(b.dayChangePercent) - Math.abs(a.dayChangePercent);
-});
-
-return briefs;
+return sortBriefsByPriority(briefs);
 }

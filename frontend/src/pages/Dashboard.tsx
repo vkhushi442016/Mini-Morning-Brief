@@ -162,7 +162,12 @@ const Dashboard = () => {
                     ) : error ? (
                         <div className="empty-state"><h3>Brief unavailable</h3><p>{error}</p></div>
                     ) : briefs.length === 0 ? (
-                        <div className="empty-state"><h3>No stocks in your watchlist</h3><p>Add a stock to see its daily market brief here.</p></div>
+                        <div className="empty-state"><h3>No trading data available</h3>
+                            <p>
+                                There is no historical trading data for the selected date.
+                                Please select a date within the available dataset.
+                            </p>
+                        </div>
                     ) : (
                         <div className="stock-grid">
                             {briefs.map((stock) => (
