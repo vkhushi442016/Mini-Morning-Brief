@@ -21,7 +21,10 @@ const Watchlist = ({
 
   return (
     <aside className="watchlist-panel">
-      <h2>My Watchlist</h2>
+      <div className="watchlist-title">
+        <h2>My watchlist</h2>
+        <span className="watchlist-total">{watchlist.length} tracked</span>
+      </div>
 
       <div className="add-stock">
         <select
@@ -47,7 +50,7 @@ const Watchlist = ({
       </div>
 
       {watchlist.length === 0 ? (
-        <p>Your watchlist is empty.</p>
+        <p className="watchlist-empty">Your watchlist is empty. Add a stock above to get started.</p>
       ) : (
         <ul className="watchlist-items">
           {watchlist.map((item) => (

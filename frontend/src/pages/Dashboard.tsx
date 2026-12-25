@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Header from "../components/Header";
 import StockCard from "../components/StockCard";
 import Watchlist from "../components/Watchlist";
+import { AlertTriangle, Eye, ShieldAlert } from "lucide-react";
 import api from "../services/api";
 import type {
     Instrument,
@@ -124,48 +125,46 @@ const Dashboard = () => {
 
             {error && <p className="error-message">{error}</p>}
 
+            <div className="welcome-row">
+                <div>
+                    <p className="eyebrow">Your morning market snapshot</p>
+                    <h2>Good morning. Here’s the brief.</h2>
+                </div>
+                <span className="market-pill">Market overview</span>
+            </div>
+
             <section className="summary-section">
                 <div className="summary-card">
-                    <span>Watchlist Stocks</span>
-                    <strong>{watchlist.length}</strong>
+                    <span className="summary-icon green"><Eye size={19} /></span>
+                    <div className="summary-copy"><span>Watchlist stocks</span><strong>{watchlist.length}</strong></div>
                 </div>
 
                 <div className="summary-card">
-                    <span>Critical Flags</span>
-                    <strong>{criticalCount}</strong>
+                    <span className="summary-icon red"><ShieldAlert size={19} /></span>
+                    <div className="summary-copy"><span>Critical flags</span><strong>{criticalCount}</strong></div>
                 </div>
 
                 <div className="summary-card">
-                    <span>Caution Flags</span>
-                    <strong>{cautionCount}</strong>
+                    <span className="summary-icon amber"><AlertTriangle size={19} /></span>
+                    <div className="summary-copy"><span>Caution flags</span><strong>{cautionCount}</strong></div>
                 </div>
             </section>
 
             <div className="dashboard-content">
                 <section className="brief-section">
-                    <h2>Daily Stock Brief</h2>
+                    <div className="section-heading">
+                        <div><h2>Daily stock brief</h2><p>Signals and activity across your watchlist</p></div>
+                        {briefs.length > 0 && <span className="brief-count">{briefs.length} {briefs.length === 1 ? "stock" : "stocks"}</span>}
+                    </div>
 
                     {loading ? (
-                        <div className="flex justify-center items-center py-12">
-                            <p className="text-gray-500 animate-pulse">
-                                Loading daily brief...
-                            </p>
-                        </div>
+                        <div className="loading-state">Loading your daily brief…</div>
                     ) : error ? (
-                        <div className="bg-red-50 border border-red-200 rounded-xl p-5 text-red-600">
-                            {error}
-                        </div>
+                        <div className="empty-state"><h3>Brief unavailable</h3><p>{error}</p></div>
                     ) : briefs.length === 0 ? (
-                        <div className="bg-white border border-dashed border-gray-300 rounded-xl p-10 text-center">
-                            <h3 className="text-lg font-semibold text-gray-800">
-                                No stocks in your watchlist
-                            </h3>
-                            <p className="text-gray-500 mt-2">
-                                Add stocks to your watchlist to see their daily brief.
-                            </p>
-                        </div>
+                        <div className="empty-state"><h3>No stocks in your watchlist</h3><p>Add a stock to see its daily market brief here.</p></div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <div className="stock-grid">
                             {briefs.map((stock) => (
                                 <StockCard key={stock.symbol} stock={stock} />
                             ))}

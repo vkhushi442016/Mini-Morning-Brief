@@ -1,4 +1,6 @@
 
+import { ChartNoAxesCombined } from "lucide-react";
+
 interface HeaderProps {
   selectedDate: string;
   onDateChange: (date: string) => void;
@@ -7,9 +9,12 @@ interface HeaderProps {
 const Header = ({ selectedDate, onDateChange }: HeaderProps) => {
   return (
     <header className="header">
-      <div>
+      <div className="brand">
+        <span className="brand-mark"><ChartNoAxesCombined size={22} strokeWidth={2.2} /></span>
+        <div>
         <h1>Mini Morning Brief</h1>
-        <p>Daily factual stock market overview</p>
+        <p>Your market, at a glance</p>
+        </div>
       </div>
 
       <div className="date-selector">
