@@ -2,6 +2,7 @@
 import { pool } from "../config/database.js";
 import { calculateStockBrief } from "./briefEngine.js";
 import { StockPrice, StockBrief } from "./briefTypes.js";
+import { sortBriefsByPriority } from "./briefSorting.js";
 
 export const getDailyBrief = async (
   requestedDate: string
@@ -28,7 +29,6 @@ export const getDailyBrief = async (
 
   const result = await pool.query(query, [requestedDate]);
 
-  // PostgreSQL NUMERIC and BIGINT values may be returned as strings.
   const groupedPrices: Record<string, StockPrice[]> = {};
 
   for (const row of result.rows) {
@@ -53,9 +53,34 @@ export const getDailyBrief = async (
     groupedPrices[price.symbol].push(price);
   }
 
-  const briefs = Object.values(groupedPrices).map((prices) =>
-    calculateStockBrief(prices, requestedDate)
-  );
+const briefs = Object.values(groupedPrices).map(prices =>
+  calculateStockBrief(prices, requestedDate)
+);
 
-  return briefs;
+const severityPriority = {
+  Critical: 3,
+  Caution: 2,
+  Info: 1,
 };
+
+briefs.sort((a, b) => {
+  const getHighestSeverity = (stock: StockBrief) => {
+    if (stock.flags.length === 0) return 0;
+
+    return Math.max(
+      ...stock.flags.map(flag => severityPriority[flag.level])
+    );
+  };
+
+  const severityDifference =
+    getHighestSeverity(b) - getHighestSeverity(a);
+
+  if (severityDifference !== 0) {
+    return severityDifference;
+  }
+
+  return Math.abs(b.dayChangePercent) - Math.abs(a.dayChangePercent);
+});
+
+return briefs;
+}

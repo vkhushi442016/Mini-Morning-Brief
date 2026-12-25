@@ -83,8 +83,11 @@ export const addToWatchlist = async (req: Request, res: Response) => {
 
 export const removeFromWatchlist = async (req: Request, res: Response) => {
   try {
-    const symbol = req.params.symbol?.trim().toUpperCase();
-
+    const symbolParam = req.params.symbol;
+    const symbol = (Array.isArray(symbolParam) ? symbolParam[0] : symbolParam)
+      ?.trim()
+      .toUpperCase();
+      
     if (!symbol) {
       return res.status(400).json({
         success: false,
